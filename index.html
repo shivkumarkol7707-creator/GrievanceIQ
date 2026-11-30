@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrievanceIQ</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f3f6fb;
+  color: #172033;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 235px;
+  background: #111d35;
+  color: white;
+  padding: 25px 18px;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  margin-bottom: 38px;
+}
+
+.logo span {
+  color: #39b8ff;
+}
+
+.nav-title {
+  color: #8b9ab4;
+  font-size: 11px;
+  margin: 22px 10px 12px;
+  letter-spacing: 1px;
+}
+
+.nav-item {
+  padding: 13px 12px;
+  margin-bottom: 7px;
+  border-radius: 8px;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #243858;
+  color: white;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.topbar h1 {
+  font-size: 25px;
+}
+
+.topbar p {
+  color: #788399;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.profile {
+  background: white;
+  padding: 11px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 17px;
+  margin-bottom: 23px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 3px 14px rgba(20,40,70,.04);
+  margin-bottom: 20px;
+}
+
+.stat-label {
+  color: #77839a;
+  font-size: 13px;
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: bold;
+  margin: 12px 0 7px;
+}
+
+.stat-note {
+  font-size: 11px;
+  color: #718096;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+}
+
+.card h3 {
+  font-size: 16px;
+  margin-bottom: 18px;
+}
+
+.chart-box {
+  height: 245px;
+  position: relative;
+}
+
+.alert {
+  border-left: 4px solid #e7a33e;
+  background: #fff8e9;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 22px 0;
+}
+
+.alert p {
+  font-size: 12px;
+  color: #6e624e;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  font-size: 21px;
+}
+
+.section-heading p {
+  font-size: 12px;
+  color: #788399;
+  margin-top: 5px;
+}
+
+.button {
+  border: none;
+  background: #1769aa;
+  color: white;
+  padding: 11px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.button:hover {
+  background: #105589;
+}
+
+.secondary {
+  background: #e9f1fa;
+  color: #1769aa;
+}
+
+.secondary:hover {
+  background: #dce9f7;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+input, select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #dce2eb;
+  border-radius: 7px;
+  background: white;
+  font-size: 12px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #2685d9;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+
+th, td {
+  text-align: left;
+  padding: 14px 10px;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 12px;
+}
+
+th {
+  color: #788399;
+  font-weight: 600;
+}
+
+.status {
+  display: inline-block;
+  background: #fff1d9;
+  color: #9b650c;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+}
+
+.status.resolved {
+  background: #e2f6eb;
+  color: #16834c;
+}
+
+.status.pending {
+  background: #e8efff;
+  color: #315cb0;
+}
+
+.small-button {
+  border: 1px solid #dce2eb;
+  background: white;
+  padding: 6px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: #1769aa;
+  font-size: 11px;
+}
+
+.upload-box {
+  border: 2px dashed #b9cce1;
+  background: #f8fbff;
+  border-radius: 10px;
+  padding: 22px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.upload-box p {
+  color: #77839a;
+  font-size: 12px;
+  margin: 9px 0 14px;
+}
+
+.upload-box input {
+  max-width: 300px;
+}
+
+.message {
+  font-size: 12px;
+  margin: 12px 0;
+  color: #1769aa;
+  line-height: 1.5;
+}
+
+.empty {
+  text-align: center;
+  padding: 25px;
+  color: #788399;
+}
+
+.footer {
+  color: #8993a5;
+  font-size: 11px;
+  text-align: center;
+  margin-top: 25px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,20,40,.55);
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  background: white;
+  padding: 23px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 430px;
+}
+
+.modal-content h3 {
+  margin-bottom: 16px;
+}
+
+.modal-content p {
+  font-size: 13px;
+  margin: 11px 0;
+  line-height: 1.5;
+}
+
+.modal-content button {
+  margin-top: 15px;
+}
+
+@media(max-width: 950px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width: 600px) {
+  .sidebar {
+    width: 65px;
+    padding: 20px 7px;
+  }
+  .logo {
+    font-size: 12px;
+    text-align: center;
+  }
+  .nav-title {
+    display: none;
+  }
+  .nav-item {
+    font-size: 0;
+    text-align: center;
+    padding: 13px 2px;
+  }
+  .nav-item::first-letter {
+    font-size: 17px;
+  }
+  .main {
+    padding: 14px;
+  }
+  .topbar h1 {
+    font-size: 19px;
+  }
+  .stats {
+    gap: 9px;
+  }
+  .stat-number {
+    font-size: 22px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .filters {
+    grid-template-columns: 1fr;
+  }
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">Grievance<span>IQ</span></div>
+
+  <div class="nav-title">MAIN MENU</div>
+  <div class="nav-item active" data-page="dashboard">▦ Dashboard</div>
+  <div class="nav-item" data-page="complaints">▤ Complaints</div>
+  <div class="nav-item" data-page="insights">⌕ Root Cause Insights</div>
+  <div class="nav-item" data-page="geography">⌖ Geographic Analysis</div>
+
+  <div class="nav-title">MANAGEMENT</div>
+  <div class="nav-item" data-page="actions">✓ Preventive Actions</div>
+  <div class="nav-item" data-page="settings">⚙ Settings</div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <h1 id="pageTitle">Dashboard Overview</h1>
+    <p id="pageSubtitle">Grievance Intelligence & Prevention System</p>
+  </div>
+  <div class="profile">Admin Dashboard</div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+
+<div class="stats">
+  <div class="card">
+    <div class="stat-label">Total Complaints</div>
+    <div class="stat-number" id="totalCount">5</div>
+    <div class="stat-note">Demo records</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-label">Potential Repeat Complaints</div>
+    <div class="stat-number" id="repeatCount">3</div>
+    <div class="stat-note">Illustrative estimate</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-label">Issue Clusters</div>
+    <div class="stat-number" id="clusterCount">2</div>
+    <div class="stat-note">Location and category groups</div>
+  </div>
+
+  <div class="card">
+    <div class="stat-label">Actions Under Review</div>
+    <div class="stat-number">2</div>
+    <div class="stat-note">Demo action records</div>
+  </div>
+</div>
+
+<div class="charts">
+  <div class="card">
+    <h3>Complaint Trends</h3>
+    <div class="chart-box">
+      <canvas id="trendChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Complaints by Department</h3>
+    <div class="chart-box">
+      <canvas id="departmentChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="alert">
+  <strong>⚠ Potential Recurring Issue</strong>
+  <p>Water supply complaints appear repeatedly in Area A.
+  Review the underlying service records before deciding
+  whether a common cause exists. Demo insight only.</p>
+</div>
+
+<div class="card">
+  <h3>Recent Complaints</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Department</th>
+          <th>Location</th>
+          <th>Category</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="recentTable"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- COMPLAINT MANAGEMENT -->
+<section class="page" id="complaints">
+
+<div class="section-heading">
+  <div>
+    <h2>Complaint Records</h2>
+    <p>Search, filter and manage grievance records.</p>
+  </div>
+  <button class="button" onclick="resetData()">↻ Reset Demo Data</button>
+</div>
+
+<div class="card">
+  <div class="upload-box">
+    <h3>Upload Complaint CSV</h3>
+    <p>Select a CSV file containing complaint records.</p>
+    <input type="file" id="csvFile" accept=".csv">
+    <p>Required columns: id, department, district, location, category, description, status, date</p>
+    <button class="button" onclick="uploadCSV()">Upload Records</button>
+    <div id="uploadMessage" class="message"></div>
+  </div>
+
+  <div class="filters">
+    <input id="searchInput" placeholder="Search ID or description...">
+
+    <select id="departmentFilter">
+      <option value="">All Departments</option>
+    </select>
+
+    <select id="districtFilter">
+      <option value="">All Districts</option>
+    </select>
+  </div>
+
+  <p id="recordCount" class="message"></p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Complaint ID</th>
+          <th>Department</th>
+          <th>District</th>
+          <th>Location</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody id="complaintTable"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- PLACEHOLDER PAGES -->
+<section class="page" id="insights">
+
+  <div class="page-header">
+    <div>
+      <h1>Root Cause Insights</h1>
+      <p>Identify recurring complaint patterns for further investigation.</p>
+    </div>
+    <button class="btn-primary" onclick="renderInsights()">
+      Refresh Analysis
+    </button>
+  </div>
+
+  <div class="insight-summary">
+    <div class="insight-card">
+      <p>Total Complaints</p>
+      <h2 id="insightTotal">0</h2>
+    </div>
+
+    <div class="insight-card">
+      <p>Recurring Groups</p>
+      <h2 id="insightGroups">0</h2>
+    </div>
+
+    <div class="insight-card">
+      <p>Additional Complaints in Groups</p>
+      <h2 id="insightRepeats">0</h2>
+    </div>
+  </div>
+
+  <h2 style="margin:20px 0 15px;">Detected Patterns</h2>
+
+  <div id="patternResults">
+    <div class="pattern-empty">
+      Click Refresh Analysis to detect recurring patterns.
+    </div>
+  </div>
+
+  <p style="color:#788399;font-size:12px;margin-top:15px;">
+    Note: A recurring pattern is a signal for investigation, not proof of
+    a confirmed root cause.
+  </p>
+
+</section>
+
+<section class="page" id="geography">
+
+  <div class="page-header">
+    <div>
+      <h1>Geographic Analysis</h1>
+      <p>Explore complaint distribution across districts and locations.</p>
+    </div>
+    <button class="btn-primary" onclick="renderGeography()">
+      Refresh Analysis
+    </button>
+  </div>
+
+  <div class="insight-summary">
+
+    <div class="insight-card">
+      <p>Total Districts</p>
+      <h2 id="geoDistricts">0</h2>
+    </div>
+
+    <div class="insight-card">
+      <p>Locations Affected</p>
+      <h2 id="geoLocations">0</h2>
+    </div>
+
+    <div class="insight-card">
+      <p>Highest Complaint District</p>
+      <h2 id="geoTopDistrict">—</h2>
+    </div>
+
+  </div>
+
+  <h2 style="margin:20px 0 15px;">District-wise Distribution</h2>
+
+  <div id="geoResults">
+    <div class="pattern-empty">
+      Click Refresh Analysis to view geographic insights.
+    </div>
+  </div>
+
+  <p style="color:#788399;font-size:12px;margin-top:15px;">
+    Note: Complaint concentration indicates areas for investigation.
+    It does not establish the cause of a service problem.
+  </p>
+
+</section>
+
+<section class="page" id="actions">
+  <div class="card">
+    <h3>Preventive Actions</h3>
+    <p>Action recommendation and tracking will be developed in a later phase.</p>
+  </div>
+</section>
+
+<section class="page" id="settings">
+  <div class="card">
+    <h3>Settings</h3>
+    <p>Application settings will be developed in a later phase.</p>
+  </div>
+</section>
+
+<div class="footer">
+  GrievanceIQ | Prototype | Sample Data Only
+</div>
+
+</main>
+</div>
+
+<!-- COMPLAINT DETAIL POPUP -->
+<div class="modal" id="detailModal">
+  <div class="modal-content">
+    <h3>Complaint Details</h3>
+    <div id="detailContent"></div>
+    <button class="button" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+// SAMPLE DATA FOR TESTING
+const demoData = [
+  {
+    id: "001",
+    department: "Water",
+    district: "Indore",
+    location: "Area A",
+    category: "Water Supply",
+    description: "No water supply since morning",
+    status: "Under Review",
+    date: "2026-11-20"
+  },
+  {
+    id: "002",
+    department: "Water",
+    district: "Indore",
+    location: "Area A",
+    category: "Water Supply",
+    description: "Water supply interrupted again",
+    status: "Pending",
+    date: "2026-11-21"
+  },
+  {
+    id: "003",
+    department: "Roads",
+    district: "Bhopal",
+    location: "Area B",
+    category: "Road Damage",
+    description: "Road damaged near school",
+    status: "Resolved",
+    date: "2026-11-22"
+  },
+  {
+    id: "004",
+    department: "Electricity",
+    district: "Dewas",
+    location: "Area C",
+    category: "Power Issue",
+    description: "Frequent power interruption",
+    status: "Pending",
+    date: "2026-11-23"
+  },
+  {
+    id: "005",
+    department: "Water",
+    district: "Indore",
+    location: "Area A",
+    category: "Water Supply",
+    description: "Water not available in locality",
+    status: "Under Review",
+    date: "2026-11-24"
+  }
+];
+
+let complaints = [...demoData];
+
+const pageTitles = {
+  dashboard:["Dashboard Overview","Grievance Intelligence & Prevention System"],
+  complaints:["Complaint Management","Search and manage grievance records"],
+  insights:["Root Cause Insights","Explore potential recurring issues"],
+  geography:["Geographic Analysis","Explore location-based patterns"],
+  actions:["Preventive Actions","Track interventions and their progress"],
+  settings:["Settings","Application preferences"]
+};
+
+// NAVIGATION
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => {
+    const page = item.dataset.page;
+
+    document.querySelectorAll(".nav-item").forEach(nav =>
+      nav.classList.remove("active")
+    );
+
+    item.classList.add("active");
+
+    document.querySelectorAll(".page").forEach(section =>
+      section.classList.remove("active")
+    );
+
+    document.getElementById(page).classList.add("active");
+
+    document.getElementById("pageTitle").textContent =
+      pageTitles[page][0];
+
+    document.getElementById("pageSubtitle").textContent =
+      pageTitles[page][1];
+
+    if(page === "complaints") renderComplaints();
+  });
+});
+
+// STATUS LABEL
+function statusHTML(status) {
+  let css = "";
+
+  if(status.toLowerCase() === "resolved") css = "resolved";
+  if(status.toLowerCase() === "pending") css = "pending";
+
+  return `<span class="status ${css}">${escapeHTML(status)}</span>`;
+}
+
+// BASIC HTML ESCAPING FOR UPLOADED TEXT
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+// RECENT TABLE
+function renderRecent() {
+  document.getElementById("recentTable").innerHTML =
+    complaints.slice(0,5).map(c => `
+      <tr>
+        <td>${escapeHTML(c.id)}</td>
+        <td>${escapeHTML(c.department)}</td>
+        <td>${escapeHTML(c.location)}</td>
+        <td>${escapeHTML(c.category)}</td>
+        <td>${statusHTML(c.status)}</td>
+      </tr>
+    `).join("");
+}
+
+// FILTER OPTIONS
+function updateFilters() {
+  const dept = document.getElementById("departmentFilter");
+  const district = document.getElementById("districtFilter");
+
+  const oldDept = dept.value;
+  const oldDistrict = district.value;
+
+  const departments = [...new Set(complaints.map(c => c.department))];
+  const districts = [...new Set(complaints.map(c => c.district))];
+
+  dept.innerHTML = '<option value="">All Departments</option>' +
+    departments.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
+
+  district.innerHTML = '<option value="">All Districts</option>' +
+    districts.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
+
+  if(departments.includes(oldDept)) dept.value = oldDept;
+  if(districts.includes(oldDistrict)) district.value = oldDistrict;
+}
+
+// COMPLAINT TABLE
+function renderComplaints() {
+  updateFilters();
+
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const department = document.getElementById("departmentFilter").value;
+  const district = document.getElementById("districtFilter").value;
+
+  const filtered = complaints.filter(c => {
+    const matchesSearch =
+      String(c.id).toLowerCase().includes(search) ||
+      String(c.description).toLowerCase().includes(search);
+
+    const matchesDept = !department || c.department === department;
+    const matchesDistrict = !district || c.district === district;
+
+    return matchesSearch && matchesDept && matchesDistrict;
+  });
+
+  document.getElementById("recordCount").textContent =
+    `Showing ${filtered.length} of ${complaints.length} records`;
+
+  const table = document.getElementById("complaintTable");
+
+  if(filtered.length === 0) {
+    table.innerHTML =
+      '<tr><td colspan="7" class="empty">No matching complaints found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = filtered.map((c,index) => `
+    <tr>
+      <td>${escapeHTML(c.id)}</td>
+      <td>${escapeHTML(c.department)}</td>
+      <td>${escapeHTML(c.district)}</td>
+      <td>${escapeHTML(c.location)}</td>
+      <td>${escapeHTML(c.category)}</td>
+      <td>${statusHTML(c.status)}</td>
+      <td><button class="small-button" onclick="showDetails(${complaints.indexOf(c)})">View</button></td>
+    </tr>
+  `).join("");
+}
+
+// DETAILS POPUP
+function showDetails(index) {
+  const c = complaints[index];
+
+  document.getElementById("detailContent").innerHTML = `
+    <p><b>Complaint ID:</b> ${escapeHTML(c.id)}</p>
+    <p><b>Department:</b> ${escapeHTML(c.department)}</p>
+    <p><b>District:</b> ${escapeHTML(c.district)}</p>
+    <p><b>Location:</b> ${escapeHTML(c.location)}</p>
+    <p><b>Category:</b> ${escapeHTML(c.category)}</p>
+    <p><b>Description:</b> ${escapeHTML(c.description)}</p>
+    <p><b>Status:</b> ${escapeHTML(c.status)}</p>
+    <p><b>Date:</b> ${escapeHTML(c.date)}</p>
+  `;
+
+  document.getElementById("detailModal").classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("detailModal").classList.remove("show");
+}
+
+// SEARCH AND FILTER EVENTS
+document.getElementById("searchInput").addEventListener("input", renderComplaints);
+document.getElementById("departmentFilter").addEventListener("change", renderComplaints);
+document.getElementById("districtFilter").addEventListener("change", renderComplaints);
+
+// CSV PARSER: HANDLES QUOTED VALUES AND COMMAS
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+
+  for(let i=0; i<text.length; i++) {
+    const char = text[i];
+    const next = text[i+1];
+
+    if(char === '"' && quoted && next === '"') {
+      field += '"';
+      i++;
+    } else if(char === '"') {
+      quoted = !quoted;
+    } else if(char === ',' && !quoted) {
+      row.push(field.trim());
+      field = "";
+    } else if((char === '\n' || char === '\r') && !quoted) {
+      if(char === '\r' && next === '\n') i++;
+      row.push(field.trim());
+
+      if(row.some(value => value !== "")) rows.push(row);
+
+      row = [];
+      field = "";
+    } else {
+      field += char;
+    }
+  }
+
+  if(quoted) throw new Error("CSV contains an unclosed quotation mark.");
+
+  row.push(field.trim());
+  if(row.some(value => value !== "")) rows.push(row);
+
+  return rows;
+}
+
+// CSV UPLOAD
+function uploadCSV() {
+  const file = document.getElementById("csvFile").files[0];
+  const message = document.getElementById("uploadMessage");
+
+  if(!file) {
+    message.textContent = "Please select a CSV file first.";
+    return;
+  }
+
+  if(!file.name.toLowerCase().endsWith(".csv")) {
+    message.textContent = "Please select a valid CSV file.";
+    return;
+  }
+
+  if(file.size > 2 * 1024 * 1024) {
+    message.textContent = "File is too large. Maximum size is 2 MB.";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    try {
+      const rows = parseCSV(event.target.result);
+
+      if(rows.length < 2) throw new Error("CSV has no complaint records.");
+
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+
+      const required = [
+  "id",
+  "department",
+  "district",
+  "location",
+  "category",
+  "description",
+  "status",
+  "date"
+];
+
+      const missing = required.filter(h => !headers.includes(h));
+
+      if(missing.length) {
+        throw new Error("Missing columns: " + missing.join(", "));
+      }
+
+      const imported = rows.slice(1).map(row => {
+        const obj = {};
+
+        headers.forEach((header,index) => {
+          obj[header] = row[index] || "";
+        });
+
+        return {
+          id: obj.id,
+          department: obj.department,
+          district: obj.district,
+          location: obj.location,
+          category: obj.category,
+          description: obj.description,
+          status: obj.status,
+          date: obj.date
+        };
+      });
+
+      const invalid = imported.some(c =>
+        required.some(key => !String(c[key]).trim())
+      );
+
+      if(invalid) {
+        throw new Error("Some records have missing required values.");
+      }
+
+      complaints = imported;
+
+      document.getElementById("searchInput").value = "";
+      document.getElementById("departmentFilter").value = "";
+      document.getElementById("districtFilter").value = "";
+
+      renderComplaints();
+      renderRecent();
+      updateDashboard();
+
+      message.textContent =
+        `Success! ${imported.length} complaint records imported.`;
+
+    } catch(error) {
+      message.textContent = "Upload error: " + error.message;
+    }
+  };
+
+  reader.onerror = function() {
+    message.textContent = "Could not read the selected file.";
+  };
+
+  reader.readAsText(file);
+}
+// TASK 003 - REPEAT PATTERN ANALYSIS
+
+function getRepeatGroups() {
+  const groups = {};
+
+  complaints.forEach(c => {
+    const key = [
+      c.department,
+      c.district,
+      c.location,
+      c.category
+    ].map(value => String(value || "").trim().toLowerCase()).join("|");
+
+    if (!groups[key]) {
+      groups[key] = {
+        department: c.department,
+        district: c.district,
+        location: c.location,
+        category: c.category,
+        complaints: []
+      };
+    }
+
+    groups[key].complaints.push(c);
+  });
+
+  return Object.values(groups).filter(group =>
+    group.complaints.length > 1
+  );
+}
+
+function renderInsights() {
+  const groups = getRepeatGroups();
+
+  document.getElementById("insightTotal").textContent = complaints.length;
+  document.getElementById("insightGroups").textContent = groups.length;
+
+  const repeats = groups.reduce(
+    (sum, group) => sum + group.complaints.length - 1, 0
+  );
+
+  document.getElementById("insightRepeats").textContent = repeats;
+
+  const container = document.getElementById("patternResults");
+
+  if (groups.length === 0) {
+    container.innerHTML =
+      '<div class="pattern-empty">No recurring groups detected yet.</div>';
+    return;
+  }
+
+  container.innerHTML = groups.map(group => {
+    const category = (group.category || "").toLowerCase();
+
+    let possibleCause = "A recurring service-delivery issue may exist.";
+    let preventiveAction = "Review complaint history and inspect the affected service.";
+
+    if (category.includes("water")) {
+      possibleCause =
+        "Possible water supply disruption, pipeline leakage, or maintenance issue.";
+
+      preventiveAction =
+        "Inspect the local pipeline network, check supply schedules, and monitor the affected area.";
+    }
+    else if (category.includes("road")) {
+      possibleCause =
+        "Possible poor road maintenance, drainage damage, or repeated surface deterioration.";
+
+      preventiveAction =
+        "Arrange a site inspection, identify the underlying damage, and plan durable repairs.";
+    }
+    else if (category.includes("power")) {
+      possibleCause =
+        "Possible local network fault, equipment issue, or repeated power interruptions.";
+
+      preventiveAction =
+        "Inspect the local electricity network, check equipment condition, and monitor interruptions.";
+    }
+
+    return `
+      <div class="pattern-card">
+        <span class="pattern-tag">Potential recurring pattern</span>
+
+        <h3>
+          ${group.department || "Unknown Department"} —
+          ${group.category || "Uncategorized"}
+        </h3>
+
+        <p>
+          <strong>District:</strong> ${group.district || "Not provided"}<br>
+          <strong>Location:</strong> ${group.location || "Not provided"}<br>
+          <strong>Complaints:</strong> ${group.complaints.length}
+        </p>
+
+        <p>
+          <strong>Possible Root Cause:</strong><br>
+          ${possibleCause}
+        </p>
+
+        <p>
+          <strong>Preventive Action:</strong><br>
+          ${preventiveAction}
+        </p>
+
+        <p>
+          <strong>Important:</strong>
+          These are preliminary suggestions, not confirmed causes.
+          Field investigation and officer review are required.
+        </p>
+      </div>
+    `;
+  }).join("");
+}
+// TASK 004 - GEOGRAPHIC ANALYSIS
+
+function renderGeography() {
+  const districts = {};
+  const locations = new Set();
+
+  complaints.forEach(c => {
+    const district = String(c.district || "Unknown District").trim();
+    const location = String(c.location || "Unknown Location").trim();
+
+    districts[district] = (districts[district] || 0) + 1;
+    locations.add(district + "|" + location);
+  });
+
+  const districtEntries = Object.entries(districts)
+    .sort((a, b) => b[1] - a[1]);
+
+  document.getElementById("geoDistricts").textContent =
+    districtEntries.length;
+
+  document.getElementById("geoLocations").textContent =
+    locations.size;
+
+  document.getElementById("geoTopDistrict").textContent =
+    districtEntries.length ? districtEntries[0][0] : "—";
+
+  const container = document.getElementById("geoResults");
+
+  if (districtEntries.length === 0) {
+    container.innerHTML =
+      '<div class="pattern-empty">No geographic data available.</div>';
+    return;
+  }
+
+  container.innerHTML = districtEntries.map(([district, count]) => `
+    <div class="pattern-card">
+      <span class="pattern-tag">District overview</span>
+      <h3>${district}</h3>
+      <p>
+        <strong>Total complaints:</strong> ${count}<br>
+        <strong>Share of complaints:</strong>
+        ${Math.round((count / complaints.length) * 100)}%<br>
+        <strong>Review suggestion:</strong>
+        Review service delivery in this district.
+      </p>
+    </div>
+  `).join("");
+}
+function updateDashboard() {
+  document.getElementById("totalCount").textContent = complaints.length;
+
+  const groups = getRepeatGroups();
+
+  const repeats = groups.reduce(
+    (sum, group) => sum + group.complaints.length - 1, 0
+  );
+
+  document.getElementById("repeatCount").textContent = repeats;
+  document.getElementById("clusterCount").textContent = groups.length;
+
+  renderInsights();
+}
+
+// RESET SAMPLE DATA
+function resetData() {
+  complaints = [...demoData];
+
+  document.getElementById("searchInput").value = "";
+  document.getElementById("departmentFilter").value = "";
+  document.getElementById("districtFilter").value = "";
+  document.getElementById("uploadMessage").textContent = "";
+  document.getElementById("csvFile").value = "";
+
+  renderComplaints();
+  renderRecent();
+  updateDashboard();
+}
+
+// INITIALIZE
+renderRecent();
+renderComplaints();
+updateDashboard();
+
+new Chart(document.getElementById("trendChart"), {
+  type:"line",
+  data:{
+    labels:["Jan","Feb","Mar","Apr","May","Jun"],
+    datasets:[{
+      label:"Complaints",
+      data:[120,160,145,210,190,240],
+      borderColor:"#2685d9",
+      backgroundColor:"rgba(38,133,217,.12)",
+      fill:true,
+      tension:.35
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false
+  }
+});
+
+new Chart(document.getElementById("departmentChart"), {
+  type:"doughnut",
+  data:{
+    labels:["Water","Roads","Electricity"],
+    datasets:[{
+      data:[3,1,1],
+      backgroundColor:["#2878c7","#35a58a","#e6a23c"],
+      borderWidth:0
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false
+  }
+});
+</script>
+
+</body>
+</html>

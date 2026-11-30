@@ -1,0 +1,73 @@
+html {
+  height: 100%;
+  background: 50% 50% no-repeat
+    url('data:image/svg+xml,<svg viewBox="-20 -5 60 40" width="140" xmlns="http://www.w3.org/2000/svg" opacity="0.2"><path d="M1 8l11-7 11 7v8l-11 7-11-7zm0 0l11 8 11-8m0 8L12 8 1 16M12 1v7m0 8v7" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/><text x="-12" y="32" font-size="5" font-family="monospace" fill="currentColor">Built on CodePen</text></svg>');
+}
+/* TASK 003 - REPEAT PATTERN DETECTION */
+.insight-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.insight-card {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  box-shadow: 0 3px 14px rgba(20,40,70,.04);
+}
+
+.insight-card p {
+  color: #788399;
+  font-size: 12px;
+}
+
+.insight-card h2 {
+  margin-top: 10px;
+  font-size: 25px;
+}
+
+.pattern-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 15px;
+  border-left: 4px solid #e7a33e;
+}
+
+.pattern-card h3 {
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.pattern-card p {
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.pattern-tag {
+  display: inline-block;
+  background: #fff3dc;
+  color: #9b650c;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  margin-bottom: 12px;
+}
+
+.pattern-empty {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  color: #788399;
+  text-align: center;
+}
+
+@media(max-width:600px) {
+  .insight-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
