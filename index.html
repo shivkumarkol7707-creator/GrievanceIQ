@@ -1283,6 +1283,55 @@ new Chart(document.getElementById("departmentChart"), {
     maintainAspectRatio:false
   }
 });
+  // GEMINI AI ANALYSIS
+
+async function runAIAnalysis() {
+  const button = document.querySelector(
+    '#insights button[onclick="runAIAnalysis()"]'
+  );
+
+  const result = document.getElementById("aiAnalysisResult");
+
+  if (!complaints || complaints.length === 0) {
+    result.textContent = "No complaint records available to analyze.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Analyzing...";
+
+  result.textContent = "Gemini AI is analyzing complaint patterns...";
+
+  try {
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        complaints: complaints.slice(0, 20)
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI analysis failed.");
+    }
+
+    result.textContent = data.analysis;
+    result.style.whiteSpace = "pre-wrap";
+    result.style.lineHeight = "1.6";
+
+  } catch (error) {
+    result.textContent =
+      "Unable to generate AI analysis: " + error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Analyze with Gemini AI";
+  }
+}
 </script>
 
 </body>
