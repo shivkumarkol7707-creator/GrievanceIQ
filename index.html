@@ -519,14 +519,33 @@ th {
 </div>
 
 <div class="card">
-  <div class="upload-box">
-    <h3>Upload Complaint CSV</h3>
-    <p>Select a CSV file containing complaint records.</p>
-    <input type="file" id="csvFile" accept=".csv">
-    <p>Required columns: id, department, district, location, category, description, status, date</p>
-    <button class="button" onclick="uploadCSV()">Upload Records</button>
-    <div id="uploadMessage" class="message"></div>
-  </div>
+ <div class="upload-box">
+
+<h3>Upload Complaint CSV</h3>
+
+<p id="csvHelp">Select a CSV file containing complaint records.</p>
+
+<label for="csvFile">Choose CSV file</label>
+
+<input
+  type="file"
+  id="csvFile"
+  accept=".csv"
+  aria-describedby="csvHelp"
+>
+
+<p>Required columns: id, department, district, location, category, description, status, date</p>
+
+<button class="button" onclick="uploadCSV()">Upload Records</button>
+
+<div
+  id="uploadMessage"
+  class="message"
+  role="status"
+  aria-live="polite"
+></div>
+
+</div>
 
   <div class="filters">
     <input id="searchInput" placeholder="Search ID or description...">
