@@ -547,18 +547,27 @@ th {
 
 </div>
 
-  <div class="filters">
-    <input id="searchInput" placeholder="Search ID or description...">
+ <div class="filters">
 
-    <select id="departmentFilter">
-      <option value="">All Departments</option>
-    </select>
+  <label for="searchInput">Search complaints</label>
+  <input
+    id="searchInput"
+    type="search"
+    placeholder="Search ID or description..."
+    aria-label="Search complaints by ID or description"
+  >
 
-    <select id="districtFilter">
-      <option value="">All Districts</option>
-    </select>
-  </div>
+  <label for="departmentFilter">Filter by department</label>
+  <select id="departmentFilter">
+    <option value="">All Departments</option>
+  </select>
 
+  <label for="districtFilter">Filter by district</label>
+  <select id="districtFilter">
+    <option value="">All Districts</option>
+  </select>
+
+</div>
   <p id="recordCount" class="message"></p>
 
   <div class="table-wrap">
