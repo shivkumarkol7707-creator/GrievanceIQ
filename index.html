@@ -1053,12 +1053,18 @@ function uploadCSV() {
         required.some(key => !String(c[key]).trim())
       );
 
-      if(invalid) {
-        throw new Error("Some records have missing required values.");
-      }
+     if(invalid) {
+  throw new Error("Some records have missing required values.");
+}
 
-      complaints = imported;
+// Check duplicate complaint IDs
+const ids = imported.map(c => String(c.id).trim().toLowerCase());
 
+if(new Set(ids).size !== ids.length) {
+  throw new Error("Duplicate complaint IDs found in CSV. Please remove duplicates.");
+}
+
+complaints = imported;
       document.getElementById("searchInput").value = "";
       document.getElementById("departmentFilter").value = "";
       document.getElementById("districtFilter").value = "";
